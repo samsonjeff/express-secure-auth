@@ -1,0 +1,13 @@
+node_modules/
+GUIDE.md
+
+# Environment variables (keep .env.example allowed)
+.env
+.env.*
+!.env.example
+
+# Test cookies & logs
+cookies.txt
+*.log
+Thumbs.db
+.DS_Store
