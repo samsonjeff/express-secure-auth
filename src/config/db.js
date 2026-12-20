@@ -9,7 +9,7 @@ const pool = new Pool({
     ssl:{
         rejectUnauthorized: false  // Required for Supabase hosted PostgreSQL connections
     },
-    max : 10,
-    idleTimeoutMillis : 30000,
-    connectionTimeoutMillis : 2000
+    max : 10,  // Max concurrent connections in pool
+    idleTimeoutMillis : 30000, // Close idle clients after 30s
+    connectionTimeoutMillis : 10000
 });
