@@ -12,6 +12,7 @@ Instead of storing passwords in plain text or keeping login sessions in temporar
 - Logging users in and persisting cookie-based sessions with `express-session` and `connect-pg-simple`
 - Protecting private routes with a custom `requireAuth` middleware
 - Preventing common login vulnerabilities such as session fixation, timing-based email enumeration, and brute-force password guessing
+- Scaling multiple Express instances behind an Nginx load balancer using Docker Compose
 
 ## Tech Stack
 
@@ -26,11 +27,15 @@ Instead of storing passwords in plain text or keeping login sessions in temporar
 | Password Hashing | `bcrypt` | Hashes passwords before saving and verifies login credentials |
 | Environment Config | `dotenv` | Loads secret configuration from a local `.env` file |
 | Development Tool | `nodemon` | Automatically restarts the server when source files change |
+| Containerization *(optional)* | Docker & Docker Compose | Packages the API and runs multiple Express containers |
+| Load Balancer *(optional)* | Nginx | Distributes requests across multiple Express instances |
 
 ## Project File Structure
 
 ```text
 express-secure-auth/
+├── nginx/
+│   └── nginx.conf              # Nginx reverse-proxy & multi-instance load balancer config
 ├── src/
 │   ├── config/
 │   │   └── db.js               # PostgreSQL connection pool for Supabase
@@ -38,9 +43,12 @@ express-secure-auth/
 │   │   └── auth.js             # requireAuth middleware for protected routes
 │   └── routes/
 │       └── auth.routes.js      # Register, login, logout, session check, password update, account delete
+├── .dockerignore               # Files excluded from Docker image builds
 ├── .env                        # Local environment secrets (excluded from Git)
 ├── .env.example                # Example environment variables template
 ├── .gitignore                  # Files and folders ignored by Git
+├── docker-compose.yml          # Runs 3 Express instances behind Nginx
+├── Dockerfile                  # Production Node.js container image definition
 ├── LICENSE                     # Open-source MIT License and learning notice
 ├── package.json                # Project metadata, scripts, and dependencies
 ├── README.md                   # Project overview and setup tutorial
@@ -128,6 +136,25 @@ npm start
 ```
 
 The API will start at `http://localhost:3000`.
+
+### 6. Run with Docker & Nginx Load Balancer (Optional)
+
+Once `server.js` and the routes are implemented, you can also run **3 Express instances** (`api-1`, `api-2`, `api-3`) behind an **Nginx load balancer** using Docker Compose. Because sessions are stored in Supabase PostgreSQL (`connect-pg-simple`) rather than in-memory RAM, users stay logged in regardless of which instance handles each request.
+
+```bash
+# Build and start 3 Express containers + Nginx load balancer
+docker compose up --build
+```
+
+The load-balanced API will be available at `http://localhost:8080` (for example, `http://localhost:8080/api/health`). On a Linux VPS (such as a DigitalOcean Droplet), you can set `NGINX_PORT=80` in `.env` to bind directly to port `80`.
+
+To stop the containers:
+
+```bash
+docker compose down
+```
+
+> **Managed Hosting Note:** You can still deploy this repository directly to managed platforms like **Render** or **Railway** without changing anything—those platforms use their own built-in HTTPS load balancer and ignore `nginx/nginx.conf` and `docker-compose.yml`.
 
 ## How to Use the API
 
