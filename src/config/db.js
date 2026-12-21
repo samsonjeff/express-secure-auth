@@ -13,3 +13,9 @@ const pool = new Pool({
     idleTimeoutMillis : 30000, // Close idle clients after 30s
     connectionTimeoutMillis : 10000
 });
+
+pool.on('error', (err)=>{
+    console.error('UnexUnexpected PostgreSQL pool error:', err);
+})
+
+module.exports = pool;
