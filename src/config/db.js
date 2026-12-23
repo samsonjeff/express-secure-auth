@@ -1,6 +1,6 @@
-const {Pool} = require('pg');
+const { Pool } = require('pg');
 
-if(!process.env.DATABASE_URL){
+if (!process.env.DATABASE_URL) {
     throw new error('DATABASE_URL environment variable is not set. Please set it in your .env file.');
 }
 
@@ -16,8 +16,8 @@ const pool = new Pool({
     connectionTimeoutMillis: 10000
 });
 
-pool.on('error', (err)=>{
-    console.error('UnexUnexpected PostgreSQL pool error:', err);
+pool.on('error', (err) => {
+    console.Error('Unexpected PostgreSQL pool error:', err);
 })
 
 module.exports = pool;
