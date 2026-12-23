@@ -1,10 +1,7 @@
-
-const fs = require('fs');
-const path = require('path');
 const { Pool } = require('pg');
 
 if (!process.env.DATABASE_URL) {
-    throw new Error('DATABASE_URL environment variable is not set. Please set it in your .env file.');
+    throw new error('DATABASE_URL environment variable is not set. Please set it in your .env file.');
 }
 
 const isProduct = process.env.NODE_ENV === 'production';
@@ -20,7 +17,7 @@ const pool = new Pool({
 });
 
 pool.on('error', (err) => {
-    console.error('Unexpected PostgreSQL pool error:', err);
+    console.Error('Unexpected PostgreSQL pool error:', err);
 })
 
 module.exports = pool;
